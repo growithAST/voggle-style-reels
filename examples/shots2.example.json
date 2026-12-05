@@ -1,0 +1,956 @@
+{
+ "shots": [
+  {
+   "id": 1,
+   "cue": "The admiral lined",
+   "bg": "B01",
+   "zoom": [
+    1.05,
+    1.12
+   ],
+   "chars": [
+    {
+     "pose": "ADM-A",
+     "x": 0.5,
+     "face_y": 0.25,
+     "height": 1.35,
+     "enter": "pop",
+     "gaze": [
+      0.5,
+      -0.1
+     ]
+    },
+    {
+     "pose": "X-sailor-row",
+     "eyes": true,
+     "x": 0.12,
+     "face_y": 0.36,
+     "height": 0.55,
+     "enter": "none",
+     "bob": 2
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "cue": "on the most powerful",
+   "bg": "B02",
+   "zoom": [
+    1.0,
+    1.1
+   ],
+   "pan": [
+    [
+     0,
+     0.02
+    ],
+    [
+     0,
+     -0.02
+    ]
+   ]
+  },
+  {
+   "id": 3,
+   "cue": "to welcome a prince",
+   "bg": "B03",
+   "zoom": [
+    1.05,
+    1.1
+   ],
+   "chars": [
+    {
+     "pose": "X-robed-group",
+     "eyes": false,
+     "x": 0.5,
+     "face_y": 0.45,
+     "height": 0.75,
+     "enter": "slide_up",
+     "drift": [
+      0.02,
+      -0.06
+     ]
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "cue": "The band played",
+   "bg": "B04",
+   "zoom": [
+    1.05,
+    1.1
+   ],
+   "chars": [
+    {
+     "pose": "X-trumpet",
+     "eyes": true,
+     "x": 0.5,
+     "face_y": 0.3,
+     "height": 1.0,
+     "enter": "pop",
+     "bob": 9
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "cue": "The sailors saluted",
+   "bg": "B01",
+   "zoom": [
+    1.1,
+    1.15
+   ],
+   "pan": [
+    [
+     0.04,
+     0
+    ],
+    [
+     -0.04,
+     0
+    ]
+   ],
+   "chars": [
+    {
+     "pose": "X-sailor-row",
+     "eyes": true,
+     "x": 0.5,
+     "face_y": 0.3,
+     "height": 1.0,
+     "enter": "slide_r",
+     "bob": 3
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "cue": "And the prince looked",
+   "bg": "B05",
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "chars": [
+    {
+     "pose": "PRI-B",
+     "x": 0.5,
+     "face_y": 0.3,
+     "height": 1.15,
+     "enter": "pop",
+     "gaze": [
+      0.3,
+      -0.85
+     ],
+     "tilt": -2
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "cue": "and said just",
+   "bg": "B01",
+   "zoom": [
+    1.2,
+    1.3
+   ],
+   "punch": false,
+   "chars": [
+    {
+     "pose": "PRI-ref",
+     "swap": [
+      [
+       "Bunga bunga",
+       "PRI-C"
+      ]
+     ],
+     "x": 0.5,
+     "face_y": 0.27,
+     "height": 1.6,
+     "enter": "none",
+     "gaze": [
+      0,
+      -0.3
+     ],
+     "talk": true
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "cue": "See, there was",
+   "bg": "B06",
+   "whip": true,
+   "zoom": [
+    1.0,
+    1.1
+   ]
+  },
+  {
+   "id": 9,
+   "cue": "These were bored",
+   "bg": "B09",
+   "zoom": [
+    1.05,
+    1.1
+   ],
+   "chars": [
+    {
+     "pose": "COL-E",
+     "x": 0.55,
+     "face_y": 0.26,
+     "height": 1.3,
+     "enter": "pop",
+     "gaze": [
+      -0.5,
+      0.3
+     ],
+     "bob": 3
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "cue": "in robes, turbans",
+   "bg": "B07",
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "chars": []
+  },
+  {
+   "id": 11,
+   "cue": "with their skin",
+   "bg": "B08",
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "chars": [
+    {
+     "pose": "P-makeup-hands",
+     "eyes": false,
+     "anchor": "center",
+     "edge": "left",
+     "x": 0.3,
+     "face_y": 0.66,
+     "height": 0.42,
+     "enter": "slide_l",
+     "bob": 3
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "cue": "That's a disguise",
+   "bg": "B06",
+   "zoom": [
+    1.1,
+    1.18
+   ],
+   "blur": 2.0
+  },
+  {
+   "id": 13,
+   "cue": "and it fooled",
+   "bg": "B01",
+   "zoom": [
+    1.05,
+    1.1
+   ],
+   "punch": true,
+   "chars": [
+    {
+     "pose": "ADM-B",
+     "x": 0.5,
+     "face_y": 0.25,
+     "height": 1.35,
+     "enter": "pop",
+     "gaze": [
+      0.2,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "cue": "It started with",
+   "bg": "B09",
+   "zoom": [
+    1.0,
+    1.12
+   ],
+   "chars": [
+    {
+     "pose": "COL-A",
+     "x": 0.52,
+     "face_y": 0.26,
+     "height": 1.45,
+     "enter": "pop",
+     "gaze": [
+      -0.6,
+      0.1
+     ],
+     "tilt": -2
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "cue": "A friend sent",
+   "bg": "B10",
+   "zoom": [
+    1.05,
+    1.1
+   ],
+   "chars": [
+    {
+     "pose": "X-friend",
+     "eyes": true,
+     "x": 0.45,
+     "face_y": 0.32,
+     "height": 0.95,
+     "enter": "pop",
+     "bob": 4
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "cue": "signed Foreign Office",
+   "bg": "B16",
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "chars": [
+    {
+     "pose": "P-telegram",
+     "eyes": false,
+     "anchor": "center",
+     "x": 0.5,
+     "face_y": 0.45,
+     "height": 0.4,
+     "enter": "slide_l",
+     "bob": 0,
+     "label": "FOREIGN OFFICE"
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "cue": "saying Prince Makalen",
+   "bg": "B20",
+   "zoom": [
+    1.05,
+    1.12
+   ],
+   "chars": [
+    {
+     "pose": "ADM-C",
+     "x": 0.5,
+     "face_y": 0.24,
+     "height": 1.4,
+     "enter": "pop",
+     "gaze": [
+      0,
+      0.6
+     ],
+     "talk": false
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "cue": "Then Cole walked",
+   "bg": "B11",
+   "whip": true,
+   "zoom": [
+    1.0,
+    1.05
+   ],
+   "chars": [
+    {
+     "pose": "COL-B",
+     "x": 0.3,
+     "face_y": 0.3,
+     "height": 1.0,
+     "enter": "slide_l",
+     "drift": [
+      0.25,
+      0
+     ],
+     "gaze": [
+      0.8,
+      0
+     ],
+     "bob": 10
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "cue": "said he was",
+   "bg": "B11",
+   "zoom": [
+    1.1,
+    1.15
+   ],
+   "chars": [
+    {
+     "pose": "X-stationmaster",
+     "eyes": true,
+     "x": 0.78,
+     "face_y": 0.36,
+     "height": 0.9,
+     "enter": "none",
+     "bob": 3
+    },
+    {
+     "pose": "COL-B",
+     "swap": [
+      [
+       "demanded a special",
+       "COL-C"
+      ]
+     ],
+     "x": 0.35,
+     "face_y": 0.27,
+     "height": 1.15,
+     "enter": "none",
+     "gaze": [
+      0.7,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "cue": "He got one",
+   "bg": "B12",
+   "zoom": [
+    1.0,
+    1.3
+   ],
+   "chars": []
+  },
+  {
+   "id": 21,
+   "cue": "The navy couldn't",
+   "bg": "B13",
+   "zoom": [
+    1.05,
+    1.1
+   ],
+   "chars": [
+    {
+     "pose": "X-flag-sailor",
+     "eyes": true,
+     "x": 0.5,
+     "face_y": 0.3,
+     "height": 1.0,
+     "enter": "pop",
+     "bob": 8
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "cue": "so it flew",
+   "bg": "B14",
+   "zoom": [
+    1.0,
+    1.05
+   ],
+   "chars": [
+    {
+     "pose": "P-flag",
+     "eyes": false,
+     "anchor": "center",
+     "x": 0.55,
+     "face_y": 0.35,
+     "height": 0.25,
+     "enter": "slide_up",
+     "bob": 6
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "cue": "and played Zanzibar's",
+   "bg": "B04",
+   "zoom": [
+    1.05,
+    1.1
+   ],
+   "chars": [
+    {
+     "pose": "X-bandmaster",
+     "eyes": true,
+     "x": 0.5,
+     "face_y": 0.3,
+     "height": 1.0,
+     "enter": "pop",
+     "bob": 10
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "cue": "One of the officers",
+   "bg": "B01",
+   "zoom": [
+    1.05,
+    1.1
+   ],
+   "chars": [
+    {
+     "pose": "FIS-ref",
+     "x": 0.5,
+     "face_y": 0.25,
+     "height": 1.4,
+     "enter": "pop",
+     "gaze": [
+      0.4,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "cue": "was the cousin",
+   "bg": "B01",
+   "zoom": [
+    1.1,
+    1.15
+   ],
+   "chars": [
+    {
+     "pose": "X-interpreter",
+     "eyes": true,
+     "x": 0.72,
+     "face_y": 0.3,
+     "height": 1.05,
+     "enter": "slide_r",
+     "flip": true
+    },
+    {
+     "pose": "FIS-B",
+     "x": 0.32,
+     "face_y": 0.27,
+     "height": 1.2,
+     "enter": "none",
+     "gaze": [
+      0.7,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "cue": "and he didn't",
+   "bg": "B01",
+   "zoom": [
+    1.15,
+    1.25
+   ],
+   "chars": [
+    {
+     "pose": "FIS-C",
+     "x": 0.5,
+     "face_y": 0.3,
+     "height": 0.95,
+     "enter": "none",
+     "gaze": [
+      0,
+      0
+     ],
+     "eye_size": 0.85
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "cue": "The princes spoke",
+   "bg": "B01",
+   "zoom": [
+    1.1,
+    1.15
+   ],
+   "chars": [
+    {
+     "pose": "ADM-D",
+     "x": 0.75,
+     "face_y": 0.27,
+     "height": 1.2,
+     "enter": "none",
+     "gaze": [
+      -0.7,
+      0
+     ]
+    },
+    {
+     "pose": "PRI-C",
+     "x": 0.3,
+     "face_y": 0.28,
+     "height": 1.15,
+     "enter": "pop",
+     "talk": true,
+     "gaze": [
+      0.5,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "cue": "asked for prayer",
+   "bg": "B04",
+   "zoom": [
+    1.05,
+    1.1
+   ],
+   "chars": [
+    {
+     "pose": "X-rug-sailors",
+     "eyes": true,
+     "x": 0.5,
+     "face_y": 0.4,
+     "height": 0.8,
+     "enter": "slide_l",
+     "bob": 6
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "cue": "and couldn't eat",
+   "bg": "B15",
+   "zoom": [
+    1.05,
+    1.1
+   ],
+   "chars": [
+    {
+     "pose": "PRI-D",
+     "x": 0.35,
+     "face_y": 0.28,
+     "height": 1.15,
+     "enter": "none",
+     "gaze": [
+      0.6,
+      0.2
+     ]
+    },
+    {
+     "pose": "X-steward",
+     "eyes": true,
+     "x": 0.78,
+     "face_y": 0.33,
+     "height": 1.0,
+     "enter": "slide_r"
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "cue": "in case their",
+   "bg": "B15",
+   "zoom": [
+    1.1,
+    1.18
+   ],
+   "chars": [
+    {
+     "pose": "PRI-E",
+     "x": 0.5,
+     "face_y": 0.3,
+     "height": 0.85,
+     "enter": "none",
+     "gaze": [
+      -0.5,
+      0.2
+     ],
+     "talk": true
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "cue": "Then Cole sent",
+   "bg": "B16",
+   "whip": true,
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "chars": [
+    {
+     "pose": "P-newspaper",
+     "eyes": false,
+     "anchor": "center",
+     "x": 0.5,
+     "face_y": 0.45,
+     "height": 0.5,
+     "enter": "drop",
+     "bob": 0
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "cue": "and the navy became",
+   "bg": "B09",
+   "zoom": [
+    1.05,
+    1.1
+   ],
+   "chars": [
+    {
+     "pose": "X-crowd",
+     "fill": true,
+     "height": 1.04,
+     "enter": "none",
+     "bob": 3,
+     "eyes": true
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "cue": "It demanded arrests",
+   "bg": "B17",
+   "zoom": [
+    1.05,
+    1.1
+   ],
+   "punch": true,
+   "chars": [
+    {
+     "pose": "ADM-E",
+     "x": 0.5,
+     "face_y": 0.26,
+     "height": 1.0,
+     "enter": "none",
+     "gaze": [
+      0,
+      0
+     ],
+     "talk": true
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "cue": "but nobody had",
+   "bg": "B09",
+   "zoom": [
+    1.05,
+    1.1
+   ],
+   "chars": [
+    {
+     "pose": "X-policeman",
+     "eyes": true,
+     "x": 0.3,
+     "face_y": 0.32,
+     "height": 1.0,
+     "enter": "pop",
+     "bob": 4
+    },
+    {
+     "pose": "COL-D",
+     "x": 0.72,
+     "face_y": 0.27,
+     "height": 0.75,
+     "enter": "slide_r",
+     "gaze": [
+      -0.6,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "cue": "And one of those",
+   "bg": "B01",
+   "zoom": [
+    1.05,
+    1.1
+   ],
+   "chars": [
+    {
+     "pose": "VIR-ref",
+     "x": 0.5,
+     "face_y": 0.27,
+     "height": 1.25,
+     "enter": "pop",
+     "gaze": [
+      0.3,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "cue": "Her name was",
+   "bg": "B01",
+   "zoom": [
+    1.2,
+    1.32
+   ],
+   "chars": [
+    {
+     "pose": "VIR-ref",
+     "x": 0.5,
+     "face_y": 0.3,
+     "height": 1.7,
+     "enter": "none",
+     "gaze": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "cue": "You know her",
+   "bg": "B18",
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "punch": true,
+   "chars": [
+    {
+     "pose": "VIR-B",
+     "x": 0.45,
+     "face_y": 0.25,
+     "height": 1.0,
+     "enter": "none",
+     "gaze": [
+      0.5,
+      -0.2
+     ]
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "cue": "Five years later",
+   "bg": "B19",
+   "whip": true,
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "chars": [
+    {
+     "pose": "P-battleship",
+     "eyes": false,
+     "anchor": "center",
+     "x": 0.5,
+     "face_y": 0.5,
+     "height": 0.4,
+     "enter": "slide_r",
+     "drift": [
+      -0.2,
+      0
+     ],
+     "bob": 6
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "cue": "and sank a German",
+   "bg": "B19",
+   "zoom": [
+    1.06,
+    1.1
+   ],
+   "chars": [
+    {
+     "pose": "P-submarine",
+     "eyes": false,
+     "anchor": "center",
+     "x": 0.5,
+     "face_y": 0.5,
+     "height": 0.3,
+     "enter": "none",
+     "drift": [
+      0,
+      0.25
+     ],
+     "bob": 3
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "cue": "Among the telegrams",
+   "bg": "B20",
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "chars": [
+    {
+     "pose": "P-telegram-pile",
+     "eyes": false,
+     "anchor": "center",
+     "x": 0.5,
+     "face_y": 0.62,
+     "height": 0.4,
+     "enter": "drop",
+     "bob": 0
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "cue": "one just said",
+   "bg": "B20",
+   "zoom": [
+    1.1,
+    1.15
+   ],
+   "punch": true,
+   "chars": [
+    {
+     "pose": "P-telegram",
+     "eyes": false,
+     "anchor": "center",
+     "x": 0.42,
+     "face_y": 0.66,
+     "height": 0.42,
+     "enter": "slide_l",
+     "bob": 0,
+     "label": "BUNGA BUNGA"
+    },
+    {
+     "pose": "PRI-C",
+     "x": 0.74,
+     "face_y": 0.2,
+     "height": 0.6,
+     "enter": "pop",
+     "delay": 0.4,
+     "talk": true,
+     "gaze": [
+      -0.5,
+      0.4
+     ]
+    }
+   ]
+  }
+ ]
+}
