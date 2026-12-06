@@ -4,6 +4,15 @@ A Claude Code skill that makes "voggle" story Shorts: 9:16, ~2.5 min true-story 
 cut-out scenes, with cartoon googly eyes and our own mouths drawn on every face, one big word at a time as captions, blur-behind pairs,
 body motion, typed-on props and a moving clock. Free and local (Python/OpenCV renderer, whisper.cpp, ffmpeg).
 
+## Made with this skill
+
+Click a GIF to watch the full reel (720p, with sound).
+
+| The Students Who Fooled the Navy | The Man Who Sold the Eiffel Tower | The Spy Who Made Up His Spies |
+|:---:|:---:|:---:|
+| [<img src="examples/videos/students_who_fooled_the_navy.gif" width="240">](examples/videos/students_who_fooled_the_navy.mp4) | [<img src="examples/videos/man_who_sold_the_eiffel_tower.gif" width="240">](examples/videos/man_who_sold_the_eiffel_tower.mp4) | [<img src="examples/videos/spy_who_made_up_his_spies.gif" width="240">](examples/videos/spy_who_made_up_his_spies.mp4) |
+| 2:44 · the 1910 Dreadnought hoax | 0:59 · Victor Lustig's Eiffel Tower sale | 1:37 · Garbo, the double agent |
+
 ## Start here: a prompt to paste
 
 1. Put this folder at `~/.claude/skills/voggle-style-reels/` (Claude Code). Edit the `PY` path in `setup.sh` and `SKILL.md` for your machine, then run `./setup.sh` once.
