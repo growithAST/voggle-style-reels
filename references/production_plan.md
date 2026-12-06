@@ -17,12 +17,22 @@ running, hiding, bowing, saluting, laughing, shouting, writing, handing over, hu
 List: character -> pose names (e.g. ADM-kick, ADM-slap, ADM-shock, VIR-bow, COLE-point). Every variant is the SAME person (same face, costume).
 Also list the reaction pose for the one who is hit (recoil / fall) so an action reads as cause and effect.
 
-## 4. Plates
-Every place (empty background, no people), incl. maps with a pin, close-ups (desk, door, deck), establishing wide shots. Reuse places across beats.
+## 4. Plates and camera angles (matched to the references 2026-12-05)
+Every place (empty background, no people), incl. maps with a pin, close-ups (desk, door, deck), establishing wide shots.
+**One place is drawn from 2-3 camera angles**, never one plate for the whole scene: the references change the picture every ~2 s and never run
+the same plate more than 2 shots in a row (`render2.py --check` fails 3 in a row). Mix these shot types through every scene:
+- front full figure (feet on the floor), waist-up reaction, back view (character walking away / looking at the place),
+- over-the-shoulder: a big blurred back/shoulder of one character in the foreground, the other small and sharp further back (depth),
+- top-down / high angle (crowds, a desk, a deck), low angle (the powerful man, a tower),
+- POV insert: a hand on a stack of papers, a hand holding a pocket watch, coins in a palm, a hand pointing at the place,
+- empty establishing plate ONLY as a quick ~1 s opener of a new place (max 1.5 s; longer needs `"hold": true` and a reason).
+Count per film of ~2:30: 25-35 plates/angle plates, 25-35 character/pose images, 6-10 hand/prop inserts (~60-75 images). Tell him the count.
 
 ## 5. Props and text
-Every prop that carries text or time: letter, telegram, sign, newspaper, headline, poster, clock/watch, map. State the exact text to be typed on
-(from the story's own words) and which beat types it; clocks: which beat sweeps time and how far.
+Every prop that carries text or time: letter, telegram, sign, newspaper, headline, poster, clock/watch, map. The references show documents as
+**photoreal close-ups in a hand or on a desk** (old paper, wax seal, string-tied stack), not as a blank sheet filling the frame. Typed text
+(`label_full`) only for a SHORT headline of 2-5 words, on a prop that sits in a hand/desk image, never a full-frame blank page and never over
+a character's face. State the exact text and which beat types it; clocks: which beat sweeps time and how far.
 
 ## 6. Motion plan
 For each beat what moves: enters (pop / slide / drop), body motion presets (jump, shake, lunge, recoil, hop, sway, nod, stomp, wobble, slap_hit,

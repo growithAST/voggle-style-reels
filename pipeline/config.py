@@ -24,8 +24,10 @@ def font(key, fallbacks):
     raise SystemExit(f"no usable font for {key}")
 
 FACE_MODEL = lambda: need("face_model", os.path.join(SKILL, "models", "face_detection_yunet_2023mar.onnx"), "YuNet face model")
-CAPTION_FONT = font("caption_font", [SUP + "/Arial Rounded Bold.ttf", SUP + "/Arial Bold.ttf", "/System/Library/Fonts/SFNSRounded.ttf"])
+CAPTION_FONT = font("caption_font", [os.path.join(SKILL, "fonts", "Nunito-wght.ttf"), SUP + "/Arial Rounded Bold.ttf", SUP + "/Arial Bold.ttf", "/System/Library/Fonts/SFNSRounded.ttf"])
 PROP_FONT = font("prop_font", [SUP + "/Courier New Bold.ttf", SUP + "/Arial Bold.ttf"])
 UI_FONT = font("ui_font", [SUP + "/Arial.ttf", "/System/Library/Fonts/Helvetica.ttc"])
 UI_FONT_BOLD = font("ui_font_bold", [SUP + "/Arial Bold.ttf", "/System/Library/Fonts/Helvetica.ttc"])
 EYE_STYLE = cfg.get("eye_style", "googly")
+
+MOUTH_INPAINT = bool(cfg.get("mouth_inpaint", False))   # references keep the real face; our solid mouth covers the lips

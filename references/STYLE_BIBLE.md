@@ -100,3 +100,19 @@ Not re-measured by us; adopted because their frame-diff study is stronger than o
 Characters big but always fit the frame (never cropped at the sides or head); every face has our own mouth that moves only while that character talks;
 a pair of characters = the first alone, then it blurs while the second pops on top (never both at once from the start); named people introduced one by
 one; props that carry text are written on as the story says it; clocks show time passing. Full list with parameters: SKILL.md "Visual rules".
+
+## 12. Side-by-side vs our films (2026-12-05): reference 07 "The Man Who Sold The Eiffel Tower" vs our R21 (same story), reference 09 vs our R20
+Sheets: `09_Videos/voggle style tutorial/analysis/sheets/faces_ref_vs_R21_before_after.png` (row 1 reference, row 2 R21 v1, row 3 after the fixes below).
+| What | References | R20 v4 / R21 v1 | Fixed how |
+|---|---|---|---|
+| Picture changes | median shot 2.0 s, 23-25 cuts/min (scene 0.25) | median 3.3-3.8 s, 10-14 cuts/min, longest 9-26 s | same plate never 3 shots in a row, empty plate max 1.5 s, median <= 2.3 s: `render2.py --check` fails otherwise |
+| Same plate | max 2 shots, then a new place or a new angle | one plate ran 3-5 shots (hotel lobby, ship, map) | production plan: every place from 2-3 angles |
+| Camera angles | front full figure, back view, over-the-shoulder with a big blurred foreground figure, top-down, low angle, hand inserts | almost every shot the same front standing pose, hands in pockets | plan section 4 lists the angle mix; image prompts ask for each |
+| Documents | photoreal paper in a hand / on a desk, no readable text | blank sheet filling the frame with typed Courier text, once covering the character | plan section 5: inserts; typed label only a 2-5 word headline |
+| Eyes | white wobbly shape on the real eye, small solid pupil (~0.3 of eye radius), no glint, almost never drawn brows; the lid line does the acting | big pupils with a glint, drawn brows on most faces | `layers.py`: pupil 0.30, no glint, drawn brows only for angry / sad |
+| Mouth | solid near-black shape ~0.9 x eye distance wide, salmon tongue, white teeth on grins; real face kept around it | thin smile line + tongue; inpaint smeared the moustache into a brown patch | solid filled shapes (min height 0.24 D, `tongue` = open grin), inpaint shrunk to sit under our mouth |
+| Frame rate | 24 fps | 30 fps | `render2.py` default 24 |
+| Grade | Y 69-82, sat 15-18 | Y 74-89, sat 15-19 | same: no change needed |
+| Rim glow on cut-outs | only some films (07 has a warm edge; 03 / 06 / 10 do not) | none | not a rule |
+Decided 2026-12-05 ("100 % same to same"): the four open points now follow the references: quiet faces keep the real mouth or a thin
+line, no mouthless prompts and no inpaint, full figure with feet on the floor for standing shots (eye distance >= 40 px), Nunito Black captions.

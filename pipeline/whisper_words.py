@@ -11,7 +11,17 @@ with tempfile.TemporaryDirectory() as t:
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", w16], check=True)
     subprocess.run(["whisper-cli", "-m", MODEL, "-f", w16, "-l", LANG, "-ml", "1", "-sow", "-oj", "-of", os.path.join(t, "o")],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    data = json.load(open(os.path.join(t, "o.json"), encoding="utf-8"))["transcription"]
+    data = json.load(open(os.path.join(t, "o.json"), encoding="utf-8", errors="surrogateescape"))["transcription"]
+# -ml 1 can cut a Devanagari character between two entries: join the byte pieces until they decode
+_m, _cur = [], None
+for x in data:
+    b = x["text"].encode("utf-8", "surrogateescape")
+    if _cur is None: _cur = {"b": b, "from": x["offsets"]["from"], "to": x["offsets"]["to"]}
+    else: _cur["b"] += b; _cur["to"] = x["offsets"]["to"]
+    try: _cur["b"].decode("utf-8")
+    except UnicodeDecodeError: continue
+    _m.append({"text": _cur["b"].decode("utf-8"), "offsets": {"from": _cur["from"], "to": _cur["to"]}}); _cur = None
+data = _m
 words = []
 for x in data:
     tx = x["text"].strip()

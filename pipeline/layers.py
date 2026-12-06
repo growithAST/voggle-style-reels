@@ -12,8 +12,21 @@ import cv2
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config
+import alive
 
 W, H = 1080, 1920
+
+
+def _flip_face(f, ww):
+    """faces.json entry mirrored for a flipped cut-out (arms swap sides)"""
+    m = lambda p: [ww - p[0], p[1]]
+    g = dict(f, le=m(f["le"]), re=m(f["re"]))
+    if f.get("mouth"): g["mouth"] = m(f["mouth"])
+    if f.get("arms"):
+        a = f["arms"]; g["arms"] = {k: v for k, v in a.items() if k == "r"}
+        if a.get("L"): g["arms"]["R"] = [m(p) for p in a["L"]]
+        if a.get("R"): g["arms"]["L"] = [m(p) for p in a["R"]]
+    return g
 CAP_FONT = config.CAPTION_FONT
 
 
@@ -55,16 +68,16 @@ def face_scale(le, re, mouth):
 # EVERY face always gets one of our mouths (the real mouth is painted out of the cut-out): never a bare line or dot. The mouth MOVES
 # only while that character is talking (`talk`, voice-driven); otherwise it is a still, clearly visible shape (open / grin / tongue out).
 EXPR = {
-    "neutral": dict(lid=0.0, ps=1.0, rs=1.0, brow=0, bh=0, mouth=("open", 0.30, 0.12)),
+    "neutral": dict(lid=0.0, ps=1.0, rs=1.0, brow=0, bh=0, mouth=None),
     "shock":   dict(lid=0.0, ps=0.45, rs=1.18, brow=-6, bh=0.55, mouth=("o", 1.0, 0.0)),
     "smug":    dict(lid=0.42, ps=1.0, rs=0.9, brow=4, bh=0.15, mouth=("tongue", 0.7, 0.25)),
     "panic":   dict(lid=0.0, ps=0.5, rs=1.2, brow=-14, bh=0.5, mouth=("open", 0.75, 0.25)),
-    "deadpan": dict(lid=0.5, ps=0.9, rs=0.85, brow=0, bh=0.05, mouth=("open", 0.28, 0.14)),
-    "sad":     dict(lid=0.22, ps=1.0, rs=1.0, brow=-18, bh=0.3, mouth=("open", 0.5, 0.0)),
+    "deadpan": dict(lid=0.5, ps=0.9, rs=0.85, brow=0, bh=0.05, mouth=("line", 0.0, 0.0)),
+    "sad":     dict(lid=0.22, ps=1.0, rs=1.0, brow=-18, bh=0.3, mouth=("line", 0.0, 0.0)),
     "angry":   dict(lid=0.32, ps=0.85, rs=0.95, brow=24, bh=0.05, mouth=("open", 0.9, 0.12)),
     "joy":     dict(lid=0.1, ps=1.05, rs=0.92, brow=-4, bh=0.35, mouth=("grin", 0.85, 0.12)),
-    "puzzled": dict(lid=0.15, ps=0.9, rs=1.0, brow=-10, bh=0.3, mouth=("open", 0.45, 0.0)),
-    "proud":   dict(lid=0.3, ps=1.0, rs=0.95, brow=-2, bh=0.2, mouth=("grin", 0.55, 0.15)),
+    "puzzled": dict(lid=0.15, ps=0.9, rs=1.0, brow=-10, bh=0.3, mouth=None),
+    "proud":   dict(lid=0.3, ps=1.0, rs=0.95, brow=-2, bh=0.2, mouth=None),
 }
 BOXLOG = None    # set to [] by render2.py --check to record each cut-out's frame box
 EYE_LOG = []     # (shot-agnostic) eye positions of the last frame, for render2.py --check
@@ -97,11 +110,10 @@ def draw_eyes(img, le, re, gaze=(0.0, 0.0), seed=1, size=1.0, blink=False, D=Non
             cv2.polylines(img, [np.array(arc, np.int32)], False, (18, 18, 18), lw, cv2.LINE_AA)
             continue
         cv2.fillPoly(img, [p], (246, 246, 246), cv2.LINE_AA)
-        pr = (0.42 if g else 0.36) * rx * E["ps"]
+        pr = (0.30 if g else 0.34) * rx * E["ps"]   # references: small solid dot, no glint
         px = c[0] + gaze[0] * (rx - pr * 1.15)
         py = c[1] + gaze[1] * (ry - pr * 1.15)
         cv2.circle(img, (int(px), int(py)), max(2, int(pr)), (12, 12, 12), -1, cv2.LINE_AA)
-        cv2.circle(img, (int(px - pr * 0.35), int(py - pr * 0.35)), max(1, int(pr * 0.28)), (250, 250, 250), -1, cv2.LINE_AA)  # glint
         sgn = 1.0 if k == 0 else -1.0
         tilt = math.radians(E["brow"] + 5 * bw) * sgn
         if E["lid"] > 0.02:   # heavy lid: skin-coloured cap over the top of the eye + a straight dark lid line (tilted by the brow)
@@ -116,7 +128,7 @@ def draw_eyes(img, le, re, gaze=(0.0, 0.0), seed=1, size=1.0, blink=False, D=Non
             a1, a2 = _rot(c, ang + tilt, -rx * 1.05, ly), _rot(c, ang + tilt, rx * 1.05, ly)
             cv2.line(img, (int(a1[0]), int(a1[1])), (int(a2[0]), int(a2[1])), (18, 18, 18), lw + 1, cv2.LINE_AA)
         cv2.polylines(img, [p], True, (18, 18, 18), lw, cv2.LINE_AA)
-        if expr != "neutral" or abs(bw) > 0.05:   # eyebrow: thick dark arc above the eye
+        if abs(E["brow"]) >= 18:   # eyebrow only for angry / sad; the references show none on most faces (the lid line acts)
             by = -ry * (1.35 + E["bh"] + 0.35 * bw) - (ry * E["lid"] * 0.2)
             pts = [_rot(c, ang + tilt, x, by - 0.18 * ry * (1 - (x / (rx * 1.15)) ** 2)) for x in np.linspace(-rx * 1.15, rx * 1.15, 10)]
             cv2.polylines(img, [np.array(pts, np.int32)], False, (22, 18, 16), max(3, int(lw * 1.7)), cv2.LINE_AA)
@@ -132,20 +144,30 @@ def draw_mouth(img, m, D, kind="open", amt=0.6, ang=0.0, t=0.0, seed=0):
     amt = float(min(1.0, max(0.08, amt)))
     ca, sa = math.cos(ang), math.sin(ang)
     R = lambda x, y: (m[0] + x * ca - y * sa, m[1] + x * sa + y * ca)
-    dark, pink, line = (40, 22, 30), (95, 90, 215), (15, 15, 15)
+    dark, pink, line = (14, 12, 14), (110, 120, 235), (10, 10, 10)   # near-black inside, salmon tongue (BGR), as in the references
     ow = max(2, int(0.045 * D))
-    if kind == "tongue":   # closed smile with the tongue hanging out and wobbling (comic)
-        w = 0.40 * D
-        pts = [R(u * w, 0.13 * D * (1 - u * u)) for u in np.linspace(-1, 1, 20)]
-        L = (0.22 + 0.30 * amt) * D * (0.85 + 0.15 * math.sin(7 * t + seed))
-        tw = 0.16 * D
-        cx = 0.05 * D * math.sin(4 * t + seed)
-        tongue = [R(cx - tw, 0.12 * D), R(cx + tw, 0.12 * D)] + [R(cx + tw * math.cos(a), 0.12 * D + L * 0.6 + L * 0.4 * math.sin(a)) for a in np.linspace(0, math.pi, 14)]
+    if kind == "line":     # thin hand-drawn line over the real mouth (deadpan / sad faces in the references)
+        w = 0.42 * D
+        pts = [R(u * w, 0.04 * D * math.sin(3 * u + seed) - 0.03 * D * (1 - u * u)) for u in np.linspace(-1, 1, 16)]
+        cv2.polylines(img, [np.array(pts, np.int32)], False, line, max(2, int(ow * 0.8)), cv2.LINE_AA)
+        return
+    if kind == "tongue":   # solid open grin with the tongue hanging out and wobbling (comic); no thin line mouths
+        mw, mh = 0.46 * D, (0.26 + 0.18 * amt) * D
+        top = -mh * 0.15
+        poly = np.array([R(-mw, top), R(mw, top)] + [R(mw * math.cos(a), top + mh * math.sin(a)) for a in np.linspace(0, math.pi, 24)], np.int32)
+        cv2.fillPoly(img, [poly], dark, cv2.LINE_AA)
+        teeth = np.array([R(-mw * 0.9, top), R(mw * 0.9, top), R(mw * 0.8, top + mh * 0.28), R(-mw * 0.8, top + mh * 0.28)], np.int32)
+        mask = np.zeros(img.shape[:2], np.uint8); cv2.fillPoly(mask, [poly], 255)
+        _clip(img, mask, lambda tmp: cv2.fillPoly(tmp, [teeth], (245, 245, 245), cv2.LINE_AA))
+        L = (0.30 + 0.25 * amt) * D * (0.85 + 0.15 * math.sin(7 * t + seed))
+        tw, cx = 0.20 * D, 0.05 * D * math.sin(4 * t + seed)
+        y0 = top + mh * 0.6
+        tongue = [R(cx - tw, y0), R(cx + tw, y0)] + [R(cx + tw * math.cos(a), y0 + L * 0.6 + L * 0.4 * math.sin(a)) for a in np.linspace(0, math.pi, 14)]
         cv2.fillPoly(img, [np.array(tongue, np.int32)], pink, cv2.LINE_AA)
         cv2.polylines(img, [np.array(tongue, np.int32)], True, line, max(2, ow - 1), cv2.LINE_AA)
-        c0, c1 = R(cx, 0.13 * D), R(cx, 0.12 * D + L * 0.8)
-        cv2.line(img, (int(c0[0]), int(c0[1])), (int(c1[0]), int(c1[1])), (60, 50, 150), max(1, ow // 2), cv2.LINE_AA)
-        cv2.polylines(img, [np.array(pts, np.int32)], False, line, max(3, int(ow * 1.4)), cv2.LINE_AA)
+        c0, c1 = R(cx, y0 + 0.05 * D), R(cx, y0 + L * 0.8)
+        cv2.line(img, (int(c0[0]), int(c0[1])), (int(c1[0]), int(c1[1])), (70, 70, 170), max(1, ow // 2), cv2.LINE_AA)
+        cv2.polylines(img, [poly], True, line, ow, cv2.LINE_AA)
         return
     if kind == "o":
         r = (0.14 + 0.20 * amt) * D
@@ -156,8 +178,8 @@ def draw_mouth(img, m, D, kind="open", amt=0.6, ang=0.0, t=0.0, seed=0):
         _clip(img, mask, lambda tmp: cv2.ellipse(tmp, (cen[0], cen[1] + int(ax[1] * 0.55)), (int(ax[0] * 0.8), int(ax[1] * 0.5)), 0, 0, 360, pink, -1, cv2.LINE_AA))
         cv2.ellipse(img, cen, ax, 0, 0, 360, line, ow, cv2.LINE_AA)
         return
-    mw = (0.46 if kind == "grin" else 0.38) * D
-    mh = (0.10 + 0.46 * amt) * D
+    mw = (0.48 if kind == "grin" else 0.44) * D
+    mh = (0.24 + 0.40 * amt) * D   # never thinner than 0.24 D: a solid shape that covers the painted-out mouth
     top = -mh * 0.12
     pts = [R(-mw, top), R(mw, top)] + [R(mw * math.cos(a), top + mh * math.sin(a)) for a in np.linspace(0, math.pi, 24)]
     poly = np.array(pts, np.int32)
@@ -180,12 +202,12 @@ _cache = {}
 def remove_mouth(rgba, fc):
     """paint the real mouth out of a cut-out (inpaint) so our own moving mouth replaces it"""
     mo = fc.get("mouth")
-    if not mo: return
+    if not mo or not config.MOUTH_INPAINT: return   # off by default: the references keep the real face under the drawn mouth
     le, re = np.array(fc["le"], float), np.array(fc["re"], float)
     D = max(np.linalg.norm(re - le), 0.8 * np.linalg.norm((le + re) / 2 - np.array(mo, float)))
     if D < 12: return
     mask = np.zeros(rgba.shape[:2], np.uint8)
-    cv2.ellipse(mask, (int(mo[0]), int(mo[1])), (max(3, int(0.58 * D)), max(3, int(0.34 * D))), 0, 0, 360, 255, -1)
+    cv2.ellipse(mask, (int(mo[0]), int(mo[1])), (max(3, int(0.36 * D)), max(3, int(0.16 * D))), 0, 0, 360, 255, -1)   # stays under our mouth
     mask[rgba[:, :, 3] < 128] = 0
     bgr = np.ascontiguousarray(rgba[:, :, :3])
     out = cv2.inpaint(bgr, mask, max(3, int(0.12 * D)), cv2.INPAINT_TELEA)
@@ -245,6 +267,9 @@ def _label(rgba, text):
     return cv2.cvtColor(np.asarray(pil), cv2.COLOR_RGBA2BGRA)
 
 
+LAST_M = [None]   # (affine, w, h) of the cut-out placed last: drawings / typed text ride on it
+
+
 def place_char(frame, v2, faces, c, t=0.0):
     rgba = char_layer(v2, c["id"], faces).copy()
     f = faces.get(c["id"])
@@ -262,6 +287,7 @@ def place_char(frame, v2, faces, c, t=0.0):
     fy = (f["le"][1] + f["re"][1]) / 2 if f else hh * anchor_y
     fx = (f["le"][0] + f["re"][0]) / 2 if f else ww / 2
     if c.get("flip") and f: fx = ww - fx
+    if c.get("pin"): fx, fy = float(c["pin"][0]), float(c["pin"][1])   # this cut-out pixel lands on (x, face_y): hands, pencil tips, pins
     ang = c.get("tilt", 0.0)
     bx, by = c.get("bob", (0, 0))
     tx = c.get("x", 0.5) * W - fx * s + bx
@@ -275,8 +301,40 @@ def place_char(frame, v2, faces, c, t=0.0):
     elif edge == "bottom": ty = 1.04 * H - hh * s + by
     M = cv2.getRotationMatrix2D((fx, fy), ang, s)
     M[0, 2] += tx + fx * s - fx; M[1, 2] += ty + fy * s - fy
-    lay = cv2.warpAffine(rgba, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
-    if BOXLOG is not None and not c.get("fill") and not c.get("edge"):
+    LAST_M[0] = (M.copy(), ww, hh)
+    # puppet-pin body motion (alive.py): bend the cut-out in the same single resample as the placement
+    fld = None
+    if f and not c.get("fill") and not c.get("edge") and c.get("alive", False):
+        ff = _flip_face(f, ww) if c.get("flip") else f
+        cc_ = dict(c)
+        if cc_.get("alive") is True and f.get("more"): cc_["alive"] = "breathe"   # groups: one picture, many bodies
+        fld = alive.field(rgba, ff, cc_, c.get("_t", t))
+    if fld is None:
+        lay = cv2.warpAffine(rgba, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+    else:
+        offx, offy = fld
+        corners = M @ np.array([[0, 0, 1], [ww, 0, 1], [0, hh, 1], [ww, hh, 1]], float).T
+        pad = 0.15 * s * max(ww, hh)
+        X0, X1 = int(max(0, corners[0].min() - pad)), int(min(W, corners[0].max() + pad))
+        Y0, Y1 = int(max(0, corners[1].min() - pad)), int(min(H, corners[1].max() + pad))
+        lay = np.zeros((H, W, 4), np.uint8)
+        if X1 > X0 and Y1 > Y0:
+            Mi = cv2.invertAffineTransform(M)
+            gy, gx = np.mgrid[Y0:Y1, X0:X1].astype(np.float32)
+            px = (Mi[0, 0] * gx + Mi[0, 1] * gy + Mi[0, 2]).astype(np.float32)
+            py = (Mi[1, 0] * gx + Mi[1, 1] * gy + Mi[1, 2]).astype(np.float32)
+            ox = cv2.remap(offx, px, py, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            oy = cv2.remap(offy, px, py, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            lay[Y0:Y1, X0:X1] = cv2.remap(rgba, px + ox, py + oy, cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+    mb = c.get("mblur") or (0.0, 0.0)
+    if math.hypot(*mb) > 1.5:      # motion blur along the move (premultiplied, so the edge doesn't go dark)
+        n = int(min(61, max(3, math.hypot(*mb) * 1.2))) | 1
+        k = np.zeros((n, n), np.float32); cxk = n // 2; ang = math.atan2(mb[1], mb[0])
+        cv2.line(k, (int(cxk - math.cos(ang) * cxk), int(cxk - math.sin(ang) * cxk)), (int(cxk + math.cos(ang) * cxk), int(cxk + math.sin(ang) * cxk)), 1.0, 1)
+        k /= k.sum(); af = lay[:, :, 3:4].astype(np.float32) / 255
+        pm = cv2.filter2D(lay[:, :, :3].astype(np.float32) * af, -1, k); ab = cv2.filter2D(af[:, :, 0], -1, k)[:, :, None]
+        lay = np.dstack([(pm / np.maximum(ab, 1e-4)).clip(0, 255), ab * 255]).astype(np.uint8)
+    if BOXLOG is not None and not c.get("fill") and not c.get("edge") and not c.get("prop") and not c.get("_falling"):
         ys, xs = np.where(rgba[:, :, 3] > 40)      # real extent of the cut-out BEFORE the frame crops it
         if len(xs):
             pts = np.array([[xs.min(), ys.min(), 1], [xs.max(), ys.min(), 1], [xs.min(), ys.max(), 1], [xs.max(), ys.max(), 1]], float)
@@ -290,7 +348,11 @@ def place_char(frame, v2, faces, c, t=0.0):
     if f and c.get("eyes", True):
         def tp(p):
             x = ww - p[0] if c.get("flip") else p[0]
-            return M @ np.array([x, p[1], 1.0])
+            y = p[1]
+            if fld is not None:          # the face moved with the body warp: follow it (content at q shows at ~q - off(q))
+                xi, yi = int(min(ww - 1, max(0, x))), int(min(hh - 1, max(0, y)))
+                x, y = x - float(fld[0][yi, xi]), y - float(fld[1][yi, xi])
+            return M @ np.array([x, y, 1.0])
         for k, fc in enumerate([f] + f.get("more", [])):
             le, re = tp(fc["le"]), tp(fc["re"])
             if c.get("flip"): le, re = re, le
@@ -313,13 +375,14 @@ def place_char(frame, v2, faces, c, t=0.0):
             draw_eyes(frame, le, re, gaze=g, seed=sum(map(ord, c["id"])) + 7 * k, size=c.get("eye_size", 1.0),
                       blink=blink, D=D, expr=ex, bw=bw)
             EYE_LOG.append((c["id"], k, tuple(le), tuple(re), float(D), float(c.get("blur", 0) or 0) > 0.8, bool(f.get("more"))))
-            if mo is not None and c.get("mouth_on", True):
-                kind, base_amt, amp = EXPR.get(ex, EXPR["neutral"])["mouth"]
-                talk = c.get("mouth", 0.0) if (k == 0 and c.get("talk")) else 0.0
-                if c.get("talk") and k == 0:      # talking: the mouth follows the voice
-                    kind, amt, mt, msd = "open", 0.12 + 0.88 * talk, tt, ph
-                else:                             # not talking: a still mouth, nothing moves
-                    amt, mt, msd = base_amt, 0.0, 0.0
+            em = EXPR.get(ex, EXPR["neutral"])["mouth"]
+            talking = bool(c.get("talk")) and k == 0
+            if mo is not None and c.get("mouth_on", True) and (em is not None or talking):
+                # references: a quiet face keeps its real mouth (em None); big reactions get a solid black mouth; talking follows the voice
+                if talking:
+                    kind, amt, mt, msd = "open", 0.12 + 0.88 * c.get("mouth", 0.0), tt, ph
+                else:
+                    kind, amt, mt, msd = em[0], em[1], 0.0, 0.0
                 draw_mouth(frame, mo, D, kind, amt, ang=math.radians(-c.get("tilt", 0.0)), t=mt, seed=msd)
     if base is not None:     # a character behind another one: blur it (depth of field)
         sig = float(c["blur"]) * (W / 1080)
@@ -330,9 +393,20 @@ def place_char(frame, v2, faces, c, t=0.0):
 
 
 # ---------- caption ----------
+_CF = []
+def _capfont():
+    """Nunito Black (variable font set to its Black instance) = the references' caption font; any other font as is"""
+    if not _CF:
+        f = ImageFont.truetype(CAP_FONT, 86)
+        try: f.set_variation_by_name("Black")
+        except Exception: pass
+        _CF.append(f)
+    return _CF[0]
+
+
 def caption(frame, word, y=0.52):
     pil = Image.fromarray(frame[:, :, ::-1])
-    f = ImageFont.truetype(CAP_FONT, 86)
+    f = _capfont()
     cx, cy = W // 2, int(H * y)
     sh = Image.new("L", pil.size, 0)
     ImageDraw.Draw(sh).text((cx, cy), word, font=f, fill=255, anchor="mm", stroke_width=7, stroke_fill=255)

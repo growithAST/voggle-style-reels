@@ -50,36 +50,43 @@ Language rules: caption language = voice language. Hindi/Hinglish: captions in R
 word-count targets are for English only (measure the real pace from his voice and keep ~2 s shots). Pass the language to `whisper_words.py`.
 
 
-## Visual rules (his notes on v1 and v2, 2026-12-05: NEVER break these; `render2.py --check` fails the build on 1, 2, 4 and 9)
-1. **Characters are big but always FIT the frame.** Single character: `height` <= 1.15 (auto-capped so the whole width fits: `fit()` in build_spec),
-   shifted sideways so no arm/robe is cut at the sides (`clampx()`), whole head inside the frame, `face_y` <= 0.30 (eye distance >= 62 px, 52 px for a
-   group image). Feet may leave the bottom. Never zoom a character so far that the sides or head are cropped; plates push in only 1.0 -> 1.04.
-   A face never sits under the caption (no face between y 0.455 and 0.585) and no main face lower than y 0.40.
-2. **Every face has our own mouth; it MOVES ONLY WHEN THAT CHARACTER IS TALKING.** The real mouth is always painted out (inpaint). A non-talking
-   character gets a still, clearly visible mouth from its expression (open, grin, tongue out, big round); never a bare dot or line.
-   `talk: true` (voice-driven) is set only where the story has someone speak or shout (gibberish, "Bunga Bunga", the furious admiral), and only on the
-   main face; extras in a group never talk. Eyes always keep moving: pupils wander, blink ~2 s, brows wiggle. Expressions change between shots.
-3. **No plain line mouth, no black-dot mouth.** (Line only if the real mouth were NOT removed, which never happens now.)
+## Visual rules (his notes on v1 and v2, 2026-12-05: NEVER break these; `render2.py --check` fails the build on 1, 2, 4, 9 and 10)
+1. **Characters FIT the frame like the references (rule changed 2026-12-05 to match them 100 %).** Standing shots show the FULL figure with the feet
+   on the floor (feet at y 0.88-0.96, head top >= 0.06, face at y 0.20-0.32, `height` ~0.75-0.95); waist-up shots only for reactions and
+   talking (face y 0.22-0.30). Never cut at the sides (`clampx()`) or the head. Eye distance >= 40 px (30 px in a group). Plates push 1.0 -> 1.04.
+   A face never sits under the caption (no face between y 0.455 and 0.585) and no main face lower than y 0.42.
+2. **Mouths like the references.** The real face stays (no inpaint, no mouthless prompts). A QUIET face keeps its real mouth (`neutral`,
+   `puzzled`, `proud`) or gets a thin hand-drawn line (`deadpan`, `sad`). A BIG reaction gets a solid near-black mouth over the real one:
+   `shock` (round), `panic` / `angry` (open), `joy` (grin + teeth + tongue), `smug` (open grin, tongue out). `talk: true` = the solid mouth follows
+   the voice; only on the main face where the story has someone speak or shout. Eyes always keep moving: pupils wander, blink ~2 s.
+   Expressions change between shots.
+3. **Captions:** Nunito Black (`SKILL/fonts/Nunito-wght.ttf`, OFL, set to its Black instance), 86 px, white, dark soft shadow, at y 0.52.
 4. **Never two characters side by side at the same time as a blurred copy.** Show the first character ALONE, sharp; then it blurs (`blur: 6`,
    `blur_ramp: 0.3`) and slides slightly aside while the second pops on top (`PAIR()` / `pair()` in build_spec: two shots, A alone then A blurred + B).
    No fixed-blur backdrops, no group images as backdrops or as the subject of a named-people shot. A small group image is allowed only if its main
-   face passes the 52 px check at full-width fit (X-officers, X-sailors-cheer did); otherwise use plates only.
-5. **Comedy mouth work** (tongue out, wide grin) fitted to the story beat, but STILL unless the character is talking.
+   face passes the 30 px check at full-width fit (X-officers, X-sailors-cheer did); otherwise use plates only.
+5. **Comedy mouth work** (tongue out, wide grin) only on big reaction beats, STILL unless the character is talking.
 6. **Introducing named people = one by one.** Each person gets his/her own big full-figure image, shown centre on his/her name (slide in from
    alternating sides). Never a group shot with names read over it; the image list needs one full-figure image per named person.
 7. **Props that carry text are written on.** A letter / telegram / sign / newspaper shows the story's own text, typed in as the voice says it
-   (`label_full`, `label_dur`, `label_delay`; later shots of the same prop use `label_delay: -99`). Never an empty letter.
+   (`label_full`, `label_dur`, `label_delay`; later shots of the same prop use `label_delay: -99`). Never an empty letter. Keep it a short
+   headline (2-5 words) on a photoreal paper in a hand / on a desk, as in the references; no full-frame blank sheet of typed lines (rule 10).
 8. **Time props move.** A clock / watch shows time passing as the story says it (`clock_dur`: the minute hand sweeps an hour; our numerals and
    hands are drawn over his watch image).
 9. **`--check` also fails when a character is cut off at the sides (real extent measured before the frame crops it) or its head is cut at the top.**
    Before a render also preview a strip of 4-5 times inside one pair shot (before / after the second character enters) and one talking shot.
+10. **Picture changes like the references (side-by-side study 2026-12-05, bible section 12):** never the same plate 3 shots in a row (2 max, then a
+   new place or another angle of it), an empty plate max 1.5 s (`"hold": true` for the one deliberate reveal), median shot <= 2.3 s, max one shot
+   over 6 s. Mix camera angles: front full figure, waist-up, back view, over-the-shoulder with a big blurred foreground figure, top-down, low angle,
+   hand / prop inserts. Documents are photoreal inserts in a hand or on a desk; typed text only a 2-5 word headline, never a full-frame blank sheet.
+   `--check` fails on these too.
 
 ## Workflow (stop points marked STOP)
 1. **Story + script + 3 generated titles** (bible section 3 + `08_Styles/00_SCRIPT_RULES.md` where they don't clash; no CTA, ironic last line wins). STOP: show script.
 2. **Production plan, from the script alone, BEFORE any image prompt.** Read `references/production_plan.md` and work out everything the video can do:
    beat map, cast, ACTION INVENTORY (a pose variant for every action verb: kicking, slapping, pointing, falling, bowing ...), plates, props with the exact
    text to type / time to sweep, motion plan (people must move), who talks, expressions, totals. Show it to him in chat. STOP: wait for "go ahead".
-3. **Only after "go ahead": the image prompts, in chat** (rules below). STOP: wait for his saved images folder. Never give prompts earlier.
+3. **Only after "go ahead": the image prompts, in chat** (rules below; if he asks for the prompts directly, show the plan summary and the prompts together). STOP: wait for his saved images folder. Never give prompts earlier.
 4. **Voice:** `PY SKILL/pipeline/whisper_words.py <v2> <voice file> [lang: en|hi]` -> `voice.wav` + `words.json`; check wpm. (If the voice already
    exists before the plan, the plan can use real timings.)
 5. **Shot list** `shotlist.md` with real timings: one shot per ~2 s on phrase boundaries (bible section 2), per shot: background `Bxx`, characters + poses,
@@ -92,7 +99,7 @@ word-count targets are for English only (measure the real pace from his voice an
    `edge`, `fill`, `label_full`, `clock_dur`, `blur` + `blur_ramp`.
 8. **Check, then test frames:** `PY SKILL/pipeline/render2.py <v2> --check` (must print `CHECK: OK`), then `--preview t1,t2,... --tile 432` incl. a strip of
    4-5 times inside one pair shot, one action shot and one talking shot. STOP: show 3 frames or a contact sheet.
-9. **Full render** `PY SKILL/pipeline/render2.py <v2>` (~45 min per 164 s on CPU; background; report progress every 5 % with Monitor), then mix music + voice
+9. **Full render** `PY SKILL/pipeline/render2.py <v2>` (24 fps default, like the references; ~45 min per 164 s on CPU; background; report progress every 5 % with Monitor), then mix music + voice
    (voice levelled to -14 LUFS first), mux, check against bible section 9 (`references/measure_pacing.py` + `ffmpeg ebur128`). Name files `_vN.mp4`.
 10. VideoHub handoff (rule 7), his notes, fix by editing the spec and re-render.
 11. Before upload tell him: YouTube "altered or synthetic content" label ON, factual title, main sources in the description.
@@ -100,15 +107,17 @@ word-count targets are for English only (measure the real pace from his voice an
 ## Image prompt rules (step 3)
 - **Every prompt starts with** `Generate a VERTICAL PORTRAIT image, 9:16 aspect ratio (1080x1920), taller than wide. Never landscape or square.` and ends with
   `Vertical portrait 9:16 image, NOT 16:9 and NOT square.` Photoreal STYLE/Avoid lines from `references/default_image_style.md`.
-- **NO MOUTH on any person or creature.** Add to every character prompt: `NO MOUTH: the lower face is smooth skin / beard with no lips, no teeth, no tongue,
-  no open or closed mouth line, the mouth area is blank (a cartoon mouth is drawn on later). Eyes are normal.` Add `no mouth` to the Avoid line too. This
-  lets our mouth fit cleanly with no repair or blur. (If a generated face still has a mouth, `remove_mouth` paints it out as before.)
+- **Faces are normal** (real mouth, real expression that fits the beat: open-mouthed shock, sly smile, worried frown). The old NO MOUTH rule is
+  gone (2026-12-05): the references keep the real face and draw a solid mouth over it only for big reactions.
 - **Action variants:** one prompt per (character x action) from the plan's action inventory: kicking, slapping, punching, pointing, falling, bowing, running,
   shouting, hiding ... the SAME person (upload that character's first image with every variant and say: *"This is the same person as in the image. Keep the
-  face, hair, beard and clothes exactly identical."*), full figure, clear readable action silhouette, flat solid backdrop, mouthless. Also the reaction poses
+  face, hair, beard and clothes exactly identical."*), full figure, clear readable action silhouette, flat solid backdrop, normal face. Also the reaction poses
   (the one who is slapped / kicked / falls). Name them `<CHR>-<action>` (e.g. `ADM-kick`, `ADM-slap`, `COLE-point`).
 - **One full-figure image per named person**, plates empty (no people), props plain; give the prompts in the chat itself (numbered blocks with the
   save-as file name; shared STYLE line + endings written once is fine; offer the full per-image text if he wants it).
+- **Angles, not only front views:** for every scene ask for 2-3 plate angles of the place, back-view and over-the-shoulder versions of the main
+  character, and 6-10 hand/prop inserts (photoreal paper in a hand, coins in a palm, a hand on a pocket watch). Count ~60-75 images for 2:30 and
+  tell him the count before he starts.
 - Backdrop colour: green by default, blue if the clothes are green-ish, green if the clothes are blue; never magenta.
 
 ## Motion rules (people must move)
@@ -129,6 +138,9 @@ show shock / smug / angry / panic faces and one talking shot.
 - Arms must reach a body or enter from the frame edge (`edge`).
 
 ## Status
+2026-12-05 side-by-side with the references (bible section 12): eyes (small pupils, no glint, brows only angry/sad), solid mouths, smaller inpaint
+(no more brown patch), 24 fps default, pacing gate in `--check`, angle mix + photoreal document inserts in the plan. R20 and R21 were made before
+this and fail the new pacing gate (same plate 3+ shots, empty plates held).
 Merged 2026-12-05 and run end to end on a Mac: demo film `09_Videos/R20_Voggle_Dreadnought_Hoax` (v1-v4, 164 s, rendered with this pipeline).
-Added after v4 and NOT yet used in a film: plan-first workflow, mouthless action-variant image prompts, `motion` body presets (smoke-tested on one shot).
+Added after v4 and NOT yet used in a film: plan-first workflow, action-variant image prompts, `motion` body presets (smoke-tested on one shot).
 Open on that film: four friend images (ADR-N, GUY-N, ANT-N, DG-N) are still stand-ins.
